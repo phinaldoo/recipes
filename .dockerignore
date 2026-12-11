@@ -5,7 +5,7 @@ node_modules
 app/static/dist
 tests
 scripts/scan-images.sh
-__pycache__
+**/__pycache__
 .pytest_cache
 .mypy_cache
 .ruff_cache
@@ -14,9 +14,12 @@ backups
 uploads
 test-results
 playwright-report
-*.pyc
+**/*.py[cod]
 .env
 .env.*
-!.env.example
 /tmp
 requirements-dev.lock
+**/.DS_Store
+.coverage*
+htmlcov
+docs/images

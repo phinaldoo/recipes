@@ -67,10 +67,11 @@ services:
     cpus: 2.0
 
   worker:
-    image: recipes-app:python3.12.14
-    pull_policy: never
+    image: recipes-worker:python3.12.14
+    build:
+      context: .
+      target: worker
     restart: unless-stopped
-    command: ["dramatiq", "app.workers.tasks", "--processes", "1", "--threads", "4"]
     env_file:
       - path: .env
         required: false
@@ -143,10 +144,11 @@ services:
       retries: 3
 
   egress:
-    image: recipes-app:python3.12.14
-    pull_policy: never
+    image: recipes-egress:python3.12.14
+    build:
+      context: .
+      target: egress
     restart: unless-stopped
-    command: ["python", "-m", "app.egress_proxy"]
     expose:
       - "8888"
     networks:
@@ -166,6 +168,8 @@ services:
       test: ["CMD", "curl", "--fail", "http://127.0.0.1:8888/health/live"]
       interval: 15s
       timeout: 3s
+      # Let Docker probe early so the renderer can start as soon as egress is ready.
+      start_period: 10s
       retries: 10
 
   db:
