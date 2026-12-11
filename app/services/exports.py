@@ -282,6 +282,8 @@ def scaled_recipe_view(
     recipe: Recipe,
     desired_servings: float,
     locale: Locale = DEFAULT_LOCALE,
+    *,
+    embed_images: bool = False,
 ) -> dict[str, Any]:
     from decimal import Decimal
 
@@ -320,7 +322,7 @@ def scaled_recipe_view(
         "recipe": recipe,
         "desired_servings": desired,
         "groups": groups,
-        "print_images": printable_recipe_images(recipe),
+        "print_images": printable_recipe_images(recipe, embed=embed_images),
     }
 
 
@@ -359,16 +361,11 @@ def printable_recipe_images(
     return result
 
 
-async def render_recipe_pdf(
-    recipe: Recipe,
-    *,
-    desired_servings: float,
-    include_comments: bool,
-    locale: Locale = DEFAULT_LOCALE,
-) -> bytes:
-    view = scaled_recipe_view(recipe, desired_servings, locale)
-    view["print_images"] = printable_recipe_images(recipe, embed=True)
-    html = templates.get_template("recipes/print.html").render(
+def _recipe_pdf_html(
+    recipe: Recipe, desired_servings: float, include_comments: bool, locale: Locale
+) -> str:
+    view = scaled_recipe_view(recipe, desired_servings, locale, embed_images=True)
+    return templates.get_template("recipes/print.html").render(
         **view,
         **locale_context(locale),
         include_comments=include_comments,
@@ -377,11 +374,25 @@ async def render_recipe_pdf(
             encoding="utf-8"
         ),
     )
+
+
+async def render_recipe_pdf(
+    recipe: Recipe,
+    *,
+    desired_servings: float,
+    include_comments: bool,
+    locale: Locale = DEFAULT_LOCALE,
+) -> bytes:
     async with pdf_render_slots, async_playwright() as playwright:
+        # Bound thumbnail reads and base64 buffers along with the browser work.
+        html = await asyncio.to_thread(
+            _recipe_pdf_html, recipe, desired_servings, include_comments, locale
+        )
         browser = await playwright.chromium.launch(args=["--no-sandbox"])
         try:
             page = await browser.new_page()
-            await page.set_content(html, wait_until="networkidle")
+            # CSS and images are embedded, so load already covers every resource.
+            await page.set_content(html, wait_until="load")
             return await page.pdf(
                 format="A4",
                 print_background=True,

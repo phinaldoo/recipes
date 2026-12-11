@@ -102,7 +102,7 @@ jobs:
           python-version: "3.12.14"
           cache: pip
       - run: pip install --require-hashes -r requirements-dev.lock
-      - run: playwright install --with-deps chromium
+      - run: playwright install --with-deps --only-shell chromium
       - run: docker compose config --quiet
       - name: Finale Container-Images bauen und scannen
         run: ./scripts/scan-images.sh
@@ -113,6 +113,10 @@ jobs:
           for service in app worker renderer egress db redis; do
             test "$(docker inspect --format '{{len .HostConfig.PortBindings}}' "$(docker compose ps -q "$service")")" -eq 0
           done
+          for service in worker egress; do
+            docker compose exec -T "$service" sh -ec 'test ! -d /ms-playwright && ! command -v playwright'
+          done
+          docker compose exec -T egress test ! -d /opt/venv
           curl --fail --retry 10 --retry-delay 1 "$E2E_BASE_URL/health/ready"
       - name: Browser-Testkonten anlegen
         run: |

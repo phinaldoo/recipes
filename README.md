@@ -75,6 +75,8 @@ For image generation, also set `AI_IMAGE_GENERATION_ENABLED=true` and choose `AI
 | `make update` | Refresh images, back up the running app, then replace services. |
 | `make down` | Stop the stack and preserve data volumes. |
 
+Compose builds three Python images. The app and URL renderer share the Chromium headless shell for PDF generation. The worker shares the app’s Python dependencies except Playwright, and the egress proxy uses the Python standard library. The Make targets build all three images. If you build by hand, run `docker compose build` so all services use the same revision.
+
 Create additional accounts with the same CLI command, omitting `--role admin` for members. For password resets, roles and deactivation, run:
 
 ```bash

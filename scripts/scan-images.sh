@@ -24,7 +24,7 @@ docker compose config --quiet
 
 if [ "$BUILD_IMAGES" -eq 1 ]; then
     docker build --pull --target frontend --tag "$FRONTEND_IMAGE" .
-    docker compose build --pull app proxy
+    docker compose build --pull app worker egress proxy
     docker compose pull --ignore-buildable db redis
 fi
 
@@ -73,7 +73,7 @@ for image_reference in $(docker compose config --images | sort -u); do
         redis:*)
             scan_image "$image_reference" security/trivy/redis.yaml
             ;;
-        recipes-app:* | recipes-caddy:*)
+        recipes-app:* | recipes-worker:* | recipes-egress:* | recipes-caddy:*)
             scan_image "$image_reference"
             ;;
         *)

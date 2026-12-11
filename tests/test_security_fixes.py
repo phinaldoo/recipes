@@ -344,7 +344,7 @@ def test_printable_recipe_images_are_cover_first_and_use_portable_thumbnails(
     }
     monkeypatch.setattr(exports, "resolve_storage_key", lambda key: paths[key])
 
-    browser_images = exports.printable_recipe_images(recipe)
+    browser_images = exports.scaled_recipe_view(recipe, 4)["print_images"]
     assert [image["src"] for image in browser_images] == [
         f"/api/v1/assets/{cover_thumbnail.id}/view",
         f"/api/v1/assets/{first_thumbnail.id}/view",
@@ -357,7 +357,7 @@ def test_printable_recipe_images_are_cover_first_and_use_portable_thumbnails(
     }
     assert browser_images[1]["alt_text"] == recipe.title
 
-    embedded_images = exports.printable_recipe_images(recipe, embed=True)
+    embedded_images = exports.scaled_recipe_view(recipe, 4, embed_images=True)["print_images"]
     prefix = "data:image/jpeg;base64,"
     assert embedded_images[0]["src"].startswith(prefix)
     assert base64.b64decode(embedded_images[0]["src"].removeprefix(prefix)) == (
