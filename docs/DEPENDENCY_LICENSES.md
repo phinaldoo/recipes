@@ -1,6 +1,6 @@
 # Locked dependency license inventory
 
-Reviewed 2026-09-04 against `requirements.lock`, `requirements-dev.lock`, and
+Updated 2026-12-12 against `requirements.lock`, `requirements-dev.lock`, and
 `package-lock.json`. Python declarations come from version-specific PyPI metadata
 and the installed distribution license files where metadata is incomplete. npm
 declarations come from the lockfile. Links identify the exact package release.
@@ -20,7 +20,7 @@ when the lockfiles change. Runtime packages also appear in the development lock.
 | [anyio](https://pypi.org/project/anyio/4.14.2/) | 4.14.2 | MIT |
 | [argon2-cffi](https://pypi.org/project/argon2-cffi/25.1.0/) | 25.1.0 | MIT |
 | [argon2-cffi-bindings](https://pypi.org/project/argon2-cffi-bindings/26.1.0/) | 26.1.0 | MIT |
-| [certifi](https://pypi.org/project/certifi/2026.7.22/) | 2026.7.22 | MPL-2.0 |
+| [certifi](https://pypi.org/project/certifi/2026.11.20/) | 2026.11.20 | MPL-2.0 |
 | [cffi](https://pypi.org/project/cffi/2.1.1/) | 2.1.1 | MIT-0 |
 | [click](https://pypi.org/project/click/8.5.0/) | 8.5.0 | BSD-3-Clause |
 | [dramatiq](https://pypi.org/project/dramatiq/2.2.0/) | 2.2.0 | LGPL-3.0-or-later |
@@ -36,8 +36,7 @@ when the lockfiles change. Runtime packages also appear in the development lock.
 | [markdown-it-py](https://pypi.org/project/markdown-it-py/4.2.0/) | 4.2.0 | MIT |
 | [markupsafe](https://pypi.org/project/markupsafe/3.0.3/) | 3.0.3 | BSD-3-Clause |
 | [mdurl](https://pypi.org/project/mdurl/0.1.2/) | 0.1.2 | MIT |
-| [orjson](https://pypi.org/project/orjson/3.12.0/) | 3.12.0 | MPL-2.0 AND (Apache-2.0 OR MIT) |
-| [pillow](https://pypi.org/project/pillow/12.3.0/) | 12.3.0 | MIT-CMU |
+| [pillow](https://pypi.org/project/pillow/13.0.0/) | 13.0.0 | MIT-CMU |
 | [pillow-heif](https://pypi.org/project/pillow-heif/1.5.0/) | 1.5.0 | BSD-3-Clause wrapper; GPL/LGPL wheel components |
 | [playwright](https://pypi.org/project/playwright/1.62.0/) | 1.62.0 | Apache-2.0 |
 | [psycopg](https://pypi.org/project/psycopg/3.3.4/) | 3.3.4 | LGPL-3.0-only |
@@ -76,11 +75,11 @@ when the lockfiles change. Runtime packages also appear in the development lock.
 | [coverage](https://pypi.org/project/coverage/7.16.0/) | 7.16.0 | Apache-2.0 |
 | [cyclonedx-python-lib](https://pypi.org/project/cyclonedx-python-lib/11.12.0/) | 11.12.0 | Apache-2.0 |
 | [defusedxml](https://pypi.org/project/defusedxml/0.7.1/) | 0.7.1 | PSF-2.0 |
-| [filelock](https://pypi.org/project/filelock/3.32.4/) | 3.32.4 | MIT |
+| [filelock](https://pypi.org/project/filelock/4.5.1/) | 4.5.1 | MIT |
 | [iniconfig](https://pypi.org/project/iniconfig/2.3.0/) | 2.3.0 | MIT |
 | [librt](https://pypi.org/project/librt/0.15.0/) | 0.15.0 | MIT |
 | [license-expression](https://pypi.org/project/license-expression/30.4.4/) | 30.4.4 | Apache-2.0 |
-| [msgpack](https://pypi.org/project/msgpack/1.2.2/) | 1.2.2 | Apache-2.0 |
+| [msgpack](https://pypi.org/project/msgpack/1.2.4/) | 1.2.4 | Apache-2.0 |
 | [mypy](https://pypi.org/project/mypy/1.20.2/) | 1.20.2 | MIT |
 | [mypy-extensions](https://pypi.org/project/mypy-extensions/1.1.0/) | 1.1.0 | MIT |
 | [packageurl-python](https://pypi.org/project/packageurl-python/0.17.6/) | 0.17.6 | MIT |

@@ -18,7 +18,7 @@ licenses beyond a package's top-level declaration.
 
 ## Native image support: Pillow and pillow-heif
 
-Pillow 12.3.0 declares MIT-CMU. Its wheels contain additional libraries and license
+Pillow 13.0.0 declares MIT-CMU. Its wheels contain additional libraries and license
 texts that must be retained when redistributing them.
 
 The Python wrapper in [pillow-heif 1.5.0](https://pypi.org/project/pillow-heif/1.5.0/)
@@ -55,8 +55,8 @@ Redistributors must keep those files with the binaries.
 
 ## MPL components and development tools
 
-certifi uses MPL-2.0. orjson declares MPL-2.0 AND (Apache-2.0 OR MIT). Lightning CSS
-(a frontend build dependency), pathspec, and pytest-base-url also use MPL-2.0.
+certifi, Lightning CSS (a frontend build dependency), pathspec, and pytest-base-url
+use MPL-2.0.
 The MPL's obligations apply to its covered files; this notice does not assert that
 the entire application becomes MPL-licensed. Preserve notices and provide the
 required covered source when distributing those components or modifications.
