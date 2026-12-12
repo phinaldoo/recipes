@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17.11-trixie@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+        image: postgres:17.12-trixie@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
         env:
           POSTGRES_DB: recipe_test
           POSTGRES_USER: recipe
@@ -22,7 +22,7 @@ jobs:
           --health-cmd "pg_isready -U recipe -d recipe_test"
           --health-interval 5s --health-timeout 5s --health-retries 20
       redis:
-        image: redis:8.10.2@sha256:2c2dff791878316e3b083188be0d578423b24813cdda5de0e80ea4f7b3e6bfd6
+        image: redis:8.10.5-trixie@sha256:555767885445f124699156c94bedfeede420e393a97e5bdf51a11b0c22ab2d99
         ports: ["6379:6379"]
         options: >-
           --health-cmd "redis-cli ping"
@@ -39,28 +39,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12.14"
+          python-version: "3.12.16"
           cache: pip
       - uses: actions/setup-node@v4
         with:
-          node-version: "24.20.0"
+          node-version: "24.24.0"
           cache: npm
-      - name: Aktuelles npm mit gepatchten gebündelten Abhängigkeiten installieren
-        run: |
-          npm install --global --ignore-scripts npm@12.0.2
-          npm install --prefix "$RUNNER_TEMP/npm-security-patches" --no-save \
-            --ignore-scripts --no-audit \
-            brace-expansion@5.0.11 ip-address@10.3.1 tar@7.5.21 undici@6.28.1
-          npm_modules="$(npm root --global)/npm/node_modules"
-          rm -rf \
-            "$npm_modules/brace-expansion" \
-            "$npm_modules/ip-address" \
-            "$npm_modules/tar" \
-            "$npm_modules/undici"
-          cp -a "$RUNNER_TEMP/npm-security-patches/node_modules/brace-expansion" "$npm_modules/"
-          cp -a "$RUNNER_TEMP/npm-security-patches/node_modules/ip-address" "$npm_modules/"
-          cp -a "$RUNNER_TEMP/npm-security-patches/node_modules/tar" "$npm_modules/"
-          cp -a "$RUNNER_TEMP/npm-security-patches/node_modules/undici" "$npm_modules/"
+      - run: sh scripts/install-build-npm.sh
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run build
@@ -99,7 +84,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12.14"
+          python-version: "3.12.16"
           cache: pip
       - run: pip install --require-hashes -r requirements-dev.lock
       - run: playwright install --with-deps --only-shell chromium

@@ -1,0 +1,13 @@
+FROM postgres:17.12-trixie@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+
+# Keep the upstream entrypoint's volume ownership and privilege drop. Use
+# Debian's maintained setpriv instead of the statically linked gosu binary.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && setpriv --reuid=postgres --regid=postgres --init-groups -- id \
+    && for script in /usr/local/bin/docker-entrypoint.sh /usr/local/bin/docker-ensure-initdb.sh; do \
+         grep -q 'exec gosu postgres ' "$script" || exit 1; \
+         sed -i 's/exec gosu postgres /exec setpriv --reuid=postgres --regid=postgres --init-groups -- /' "$script" || exit 1; \
+       done \
+    && rm /usr/local/bin/gosu

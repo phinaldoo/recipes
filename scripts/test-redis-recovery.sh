@@ -58,7 +58,7 @@ start_redis
 check_saved_key
 echo 'PASS: clean restart preserves the acknowledged key'
 
-# Redis 8.10.2 uses a strict less-than comparison for the recovery threshold.
+# Redis 8.10.5 uses a strict less-than comparison for the recovery threshold.
 for bytes in 535 4095; do
     append_zero_tail "$bytes"
     start_redis
