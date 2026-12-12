@@ -1,0 +1,84 @@
+{% from "_ui.html" import icon, brand %}
+{% set path = request.url.path %}
+{% set names = current_user.visible_name.split() %}
+{% set recipes_active = path.startswith('/rezepte') and path != '/rezepte/neu' %}
+{% set import_active = path.startswith('/importieren') %}
+
+{% macro nav_item(url, symbol, label, active=false) -%}
+  <a class="nav-item" title="{{ t(label) }}" href="{{ url }}" {% if active or path == url %}aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ t(label) }}</span></a>
+{%- endmacro %}
+
+{% macro sidebar(mobile=false) %}
+  <div class="sidebar-head">
+    <a class="brand" href="/rezepte" aria-label="{{ t('nav.recipes') }}">{{ brand(t('app.name')) }}</a>
+    {% if mobile %}
+    <button class="icon-button" type="button" data-dialog-close aria-label="{{ t('common.close') }}">{{ icon('close') }}</button>
+    {% else %}
+    <button class="icon-button" type="button" data-toggle-sidebar aria-label="{{ t('nav.sidebar') }}" aria-expanded="true" aria-controls="desktop-navigation">{{ icon('sidebar') }}</button>
+    {% endif %}
+  </div>
+  <nav class="sidebar-links" {% if not mobile %}id="desktop-navigation"{% endif %} aria-label="{{ t('nav.main') }}">
+    <button class="nav-item nav-search" type="button" data-open-search title="{{ t('recipes.search_label') }}" aria-keyshortcuts="Control+k Meta+k">
+      {{ icon('search') }}<span>{{ t('common.search') }}</span><kbd aria-hidden="true">Ctrl K</kbd>
+    </button>
+    {{ nav_item('/rezepte', 'book', 'nav.recipes', recipes_active) }}
+    {{ nav_item('/favoriten', 'star', 'nav.favorites') }}
+    {{ nav_item('/notizen', 'note', 'nav.notes') }}
+    {{ nav_item('/importieren', 'upload', 'nav.import', import_active) }}
+    <div class="sidebar-group">
+      {{ nav_item('/kategorien', 'folder', 'nav.categories') }}
+      {{ nav_item('/schlagwoerter', 'tag', 'nav.tags') }}
+      {{ nav_item('/papierkorb', 'trash', 'nav.trash') }}
+    </div>
+  </nav>
+  <details class="action-menu add-recipe-menu" data-dropdown>
+    <summary class="nav-item" title="{{ t('nav.add_recipe') }}">{{ icon("plus") }}<span>{{ t("nav.add_recipe") }}</span></summary>
+    <div class="action-menu__panel">
+      <a href="/importieren" {% if import_active %}aria-current="page"{% endif %}>{{ t("nav.import") }}</a>
+      <a href="/rezepte/neu" {% if path == '/rezepte/neu' %}aria-current="page"{% endif %}>{{ t("nav.create") }}</a>
+    </div>
+  </details>
+  <details class="account-menu" data-dropdown>
+    <summary aria-label="{{ t('account.menu', name=current_user.visible_name) }}" title="{{ current_user.visible_name }}">
+      <span class="avatar" aria-hidden="true">{{ current_user.visible_name[:1]|upper }}{% if names|length > 1 %}{{ names[-1][:1]|upper }}{% endif %}</span>
+      <span class="account-menu__label"><strong>{{ current_user.visible_name }}</strong><small>{{ t('account.admin') if current_user.role == 'admin' else t('account.member') }}</small></span>
+    </summary>
+    <div class="action-menu__panel">
+      <p class="account-menu__identity">{{ current_user.visible_name }}</p>
+      <p class="account-menu__meta">{{ current_user.email }}</p>
+      {{ nav_item('/konto', 'user', 'nav.account') }}
+      {% if current_user.role == 'admin' %}{{ nav_item('/einstellungen', 'settings', 'nav.admin_settings') }}{% endif %}
+      <div class="appearance" role="group" aria-label="{{ t('theme.title') }}">
+        {% for mode in ['system', 'light', 'dark'] %}
+        <button type="button" data-appearance="{{ mode }}" aria-pressed="{{ 'true' if mode == 'system' else 'false' }}" aria-label="{{ t('theme.' ~ mode) }}" title="{{ t('theme.' ~ mode) }}">{{ icon(mode) }}</button>
+        {% endfor %}
+      </div>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button type="submit">{{ icon('logout') }}{{ t("nav.logout") }}</button>
+      </form>
+    </div>
+  </details>
+{% endmacro %}
+
+<aside class="sidebar desktop-nav">{{ sidebar() }}</aside>
+<nav class="mobile-nav" aria-label="{{ t('nav.mobile') }}">
+  {{ nav_item('/rezepte', 'book', 'nav.recipes', recipes_active) }}
+  {{ nav_item('/favoriten', 'star', 'nav.favorites') }}
+  {{ nav_item('/rezepte/neu', 'plus', 'nav.new') }}
+  {{ nav_item('/importieren', 'upload', 'nav.import', import_active) }}
+  <button class="nav-item" type="button" data-mobile-more aria-haspopup="dialog" {% if not (recipes_active or import_active or path in ['/favoriten', '/rezepte/neu']) %}aria-current="page"{% endif %}>
+    {{ icon('menu') }}<span>{{ t('nav.more') }}</span>
+  </button>
+</nav>
+<dialog class="mobile-more" data-mobile-more-dialog aria-label="{{ t('nav.more_items') }}">
+  <div class="sidebar">{{ sidebar(mobile=true) }}</div>
+</dialog>
+<dialog class="quick-search" data-search-dialog aria-label="{{ t('recipes.search_label') }}">
+  <form action="/rezepte" method="get">
+    {{ icon('search') }}
+    <input type="search" name="q" maxlength="300" aria-label="{{ t('recipes.search_label') }}" placeholder="{{ t('recipes.search_placeholder') }}" autocomplete="off" autofocus>
+    <button class="icon-button" type="submit" aria-label="{{ t('common.search') }}">{{ icon('arrow') }}</button>
+    <button class="icon-button" type="button" data-dialog-close aria-label="{{ t('common.close') }}">{{ icon('close') }}</button>
+  </form>
+</dialog>

@@ -772,10 +772,3 @@ def test_pwa_has_no_custom_install_controls() -> None:
     assert "beforeinstallprompt" not in app_script
     assert "pwa.js" not in app_script
     assert not (PROJECT_ROOT / "app" / "static" / "js" / "pwa.js").exists()
-
-
-def test_account_menu_shows_name_in_panel_not_next_to_avatar() -> None:
-    template = (PROJECT_ROOT / "app" / "templates" / "base.html").read_text(encoding="utf-8")
-
-    assert "account-menu__name" not in template
-    assert '<p class="account-menu__identity">{{ current_user.visible_name }}</p>' in template

@@ -17,7 +17,7 @@
   <p class="restore-session-note" role="note">{{ t('settings.restore_session_note') }}</p>
   <form class="restore-upload" data-restore-upload>
     <label class="upload-zone upload-zone--compact" for="restore-file" data-restore-drop-zone>
-      <span class="upload-zone__icon" aria-hidden="true">⇧</span>
+      <span class="upload-zone__icon" aria-hidden="true">{{ icon("upload") }}</span>
       <strong>{{ t('settings.choose_backup') }}</strong>
       <span>{{ t('settings.valid_zip') }}</span>
       <input id="restore-file" name="file" type="file" accept="application/zip,.zip" required aria-describedby="restore-file-help">

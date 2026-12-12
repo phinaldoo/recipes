@@ -865,6 +865,78 @@ def test_mobile_and_desktop_navigation_fit_the_viewport(logged_in_page: Page) ->
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
 
+def test_sidebar_search_and_preferences_follow_navigation(logged_in_page: Page) -> None:
+    page = logged_in_page
+    page.set_viewport_size({"width": 1440, "height": 900})
+    sidebar = page.locator(".desktop-nav")
+    toggle = sidebar.locator("[data-toggle-sidebar]")
+    page.get_by_role("button", name="Liste", exact=True).click()
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    profile = sidebar.locator(".account-menu summary")
+    profile.click()
+    sidebar.get_by_role("button", name="Dunkel").click()
+    expect(page.locator('meta[name="theme-color"]')).to_have_attribute("content", "#111113")
+    page.keyboard.press("Escape")
+    expect(profile).to_be_focused()
+
+    sidebar.get_by_role("link", name="Favoriten").click()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(sidebar).to_have_css("width", "61px")
+    expect(page.get_by_role("button", name="Liste", exact=True)).to_have_attribute(
+        "aria-pressed", "true"
+    )
+    expect(page.locator("html")).to_have_css("color-scheme", "dark")
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+
+    profile.click()
+    page.keyboard.press("Control+k")
+    expect(sidebar.locator(".account-menu")).not_to_have_attribute("open", "")
+    search = page.get_by_role("dialog").get_by_role("searchbox")
+    expect(search).to_be_focused()
+    search.fill("Zitrone")
+    search.press("Enter")
+    page.wait_for_url(f"{BASE_URL}/rezepte?q=Zitrone")
+    page.keyboard.press("Meta+k")
+    expect(page.locator("#recipe-query")).to_be_focused()
+    expect(page.locator("#recipe-query")).to_have_value("Zitrone")
+
+
+def test_mobile_drawer_supports_account_menu_and_keyboard_dismissal(logged_in_page: Page) -> None:
+    page = logged_in_page
+    page.set_viewport_size({"width": 390, "height": 844})
+    more = page.get_by_role("button", name="Mehr", exact=True)
+    drawer = page.locator("[data-mobile-more-dialog]")
+    more.click()
+    drawer.locator(".account-menu summary").click()
+    expect(drawer.get_by_role("link", name="Kontoeinstellungen")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(drawer).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(drawer).to_be_hidden()
+    expect(more).to_be_focused()
+
+    more.click()
+    drawer.get_by_role("link", name="Notizen").click()
+    expect(page.get_by_role("heading", name="Meine Notizen")).to_be_visible()
+    more.click()
+    drawer.locator("[data-open-search]").click()
+    expect(drawer).to_be_hidden()
+    expect(page.get_by_role("dialog").get_by_role("searchbox")).to_be_focused()
+
+
+def test_desktop_editor_places_sections_beside_form(logged_in_page: Page) -> None:
+    page = logged_in_page
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(f"{BASE_URL}/rezepte/neu")
+    sections = page.locator(".form-toc").bounding_box()
+    editor = page.locator("[data-recipe-form]").bounding_box()
+    assert sections is not None and editor is not None
+    assert sections["x"] + sections["width"] <= editor["x"]
+    assert abs(sections["y"] - editor["y"]) < 2
+
+
 @pytest.mark.parametrize("width", [320, 390, 768, 1024, 1280])
 def test_app_screens_fit_without_horizontal_scrolling(logged_in_page: Page, width: int) -> None:
     page = logged_in_page

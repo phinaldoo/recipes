@@ -86,3 +86,8 @@ Noncommercial use and private hosting do not waive license conditions. Keep
 upstream copyright and license texts, notices, and any required source with
 distributed artifacts; do not describe a complete application image as solely
 MIT-licensed on the basis of this repository's top-level license.
+
+## Inter
+
+Inter Variable © 2016 The Inter Project Authors (https://github.com/rsms/inter).
+Distributed under the SIL Open Font License 1.1. See [the full license](app/static/css/fonts/OFL.txt).
