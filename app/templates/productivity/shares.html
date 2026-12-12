@@ -3,9 +3,7 @@
 {% block page_id %}recipe-shares{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="{{ t('a11y.breadcrumb') }}">
-  <a href="/rezepte/{{ recipe.id }}">{{ recipe.title }}</a>
-  <span aria-hidden="true">/</span>
-  <span aria-current="page">{{ t('share.breadcrumb') }}</span>
+  <a href="/rezepte/{{ recipe.id }}">{{ icon("chevron") }}<span>{{ recipe.title }}</span></a>
 </nav>
 
 <section class="page-heading share-page-heading">

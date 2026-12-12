@@ -703,6 +703,25 @@ def test_notes_api_rejects_cross_user_note_identifier(
     assert fake_db.commits == 0
 
 
+@pytest.mark.parametrize("role", ["member", "admin"])
+def test_account_menu_shows_identity_and_role_specific_links(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, role: str
+) -> None:
+    session = make_login_session(role)
+    monkeypatch.setattr(main, "get_session", lambda *_args: session)
+    app.dependency_overrides[current_session] = lambda: session
+    response = client.get("/konto", headers={"Host": "localhost"})
+
+    assert response.status_code == 200
+    menus = re.findall(r'<details class="account-menu".*?</details>', response.text, re.DOTALL)
+    assert len(menus) == 2  # Desktop sidebar and mobile drawer
+    for menu in menus:
+        assert f'<p class="account-menu__identity">{session.user.visible_name}</p>' in menu
+        assert 'href="/konto" aria-current="page"' in menu
+        assert ('href="/einstellungen"' in menu) == (role == "admin")
+        assert 'action="/logout"' in menu
+
+
 def test_import_page_does_not_render_originals_banner(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

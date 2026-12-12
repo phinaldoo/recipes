@@ -1,37 +1,31 @@
-FROM node:24.20.0-bookworm-slim@sha256:ba849c60be29959425b8734d57b8b4b7d56f98edd9504c9af091d5281095a71e AS frontend
+FROM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8 AS frontend-deps
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends --only-upgrade libpcre2-8-0 perl-base \
-    && rm -rf /var/lib/apt/lists/*
-
+# Only the locked dependency install needs a package manager or the registry.
+COPY scripts/install-build-npm.sh /tmp/
+RUN --mount=type=cache,target=/root/.npm sh /tmp/install-build-npm.sh
 WORKDIR /build
-RUN --mount=type=cache,target=/root/.npm \
-    npm install --global --ignore-scripts npm@12.0.2 \
-    && npm install --prefix /tmp/npm-security-patches --no-save \
-      --ignore-scripts --no-audit \
-      brace-expansion@5.0.11 ip-address@10.3.1 tar@7.5.21 undici@6.28.1 \
-    && npm_modules="$(npm root --global)/npm/node_modules" \
-    && rm -rf \
-      "$npm_modules/brace-expansion" \
-      "$npm_modules/ip-address" \
-      "$npm_modules/tar" \
-      "$npm_modules/undici" \
-    && cp -a /tmp/npm-security-patches/node_modules/brace-expansion "$npm_modules/" \
-    && cp -a /tmp/npm-security-patches/node_modules/ip-address "$npm_modules/" \
-    && cp -a /tmp/npm-security-patches/node_modules/tar "$npm_modules/" \
-    && cp -a /tmp/npm-security-patches/node_modules/undici "$npm_modules/" \
-    && rm -rf /tmp/npm-security-patches \
-    && npm --version
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,target=/root/.npm \
+COPY --chown=node:node package.json package-lock.json ./
+RUN chown node:node /build
+USER node
+RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000 \
     npm ci --ignore-scripts --no-audit --no-fund
+
+# Run project code offline with just Node and the installed build dependencies.
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS frontend
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends libstdc++6 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=frontend-deps /usr/local/bin/node /usr/local/bin/node
+WORKDIR /build
+COPY --from=frontend-deps /build/ ./
 COPY vite.config.mjs ./
 COPY scripts/finalize-assets.mjs ./scripts/finalize-assets.mjs
 COPY app/static ./app/static
 COPY app/templates ./app/templates
-RUN npm run build
+RUN --network=none node --run build
 
-FROM python:3.12.14-slim-bookworm@sha256:782412e85d0f0984994c290652577d4018aff08145c85b262bb63dc0c7522254 AS python-base
+FROM python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS python-base
 
 FROM python-base AS builder
 
@@ -53,7 +47,8 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl ca-certificates libpcre2-8-0 perl-base \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends curl ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --create-home --shell /usr/sbin/nologin app

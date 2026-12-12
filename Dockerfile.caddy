@@ -1,10 +1,11 @@
-FROM golang:1.27.2-alpine3.23@sha256:9e45f0eb4a63ed37ad6e604950407558b7c738e34e015ae77a5d4ad369cde079 AS builder
+FROM golang:1.27.5-alpine3.24@sha256:73ccbb50bd7aee45389a12248d61e76f144a841429551fd6208201b535b09868 AS builder
 
-ARG CADDY_VERSION=v2.11.4
-ARG X_CRYPTO_VERSION=v0.57.0
-ARG X_NET_VERSION=v0.60.0
-ARG X_TEXT_VERSION=v0.42.0
-ARG GRPC_VERSION=v1.83.2
+ARG CADDY_VERSION=v2.11.9
+ARG COMPRESS_VERSION=v1.20.5
+ARG X_CRYPTO_VERSION=v0.61.0
+ARG X_NET_VERSION=v0.65.0
+ARG X_TEXT_VERSION=v0.45.0
+ARG GRPC_VERSION=v1.86.0
 ENV CGO_ENABLED=0
 
 COPY scripts/collect-go-licenses.sh /usr/local/bin/collect-go-licenses.sh
@@ -16,6 +17,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     && go mod init recipes-caddy \
     && go get \
       "github.com/caddyserver/caddy/v2@${CADDY_VERSION}" \
+      "github.com/klauspost/compress@${COMPRESS_VERSION}" \
       "golang.org/x/crypto@${X_CRYPTO_VERSION}" \
       "golang.org/x/net@${X_NET_VERSION}" \
       "golang.org/x/text@${X_TEXT_VERSION}" \
@@ -42,7 +44,7 @@ RUN apk upgrade --no-cache \
 FROM scratch
 
 LABEL org.opencontainers.image.source="https://github.com/phinaldoo/recipes" \
-      org.opencontainers.image.version="2.11.4" \
+      org.opencontainers.image.version="2.11.9" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV XDG_CONFIG_HOME=/config \

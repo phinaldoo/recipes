@@ -7,17 +7,17 @@
 {% block page_id %}recipe-detail{% endblock %}
 {% block content %}
 <article class="recipe-detail" data-recipe-id="{{ recipe.id }}" data-base-servings="{{ recipe.base_servings }}" data-serving-label="{{ recipe.serving_label }}" data-image-generation data-job-id="{{ image_generation_job.id if image_generation_job else '' }}" data-generation-available="{{ 'true' if image_generation_available else 'false' }}" data-generation-mode="{{ image_generation_job.generation_mode if image_generation_job else ('regenerate' if recipe.images else 'create') }}">
-  <nav class="breadcrumb" aria-label="{{ t('a11y.breadcrumb') }}"><a href="/rezepte">{{ t('recipes.title') }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ recipe.title }}</span></nav>
+  <nav class="breadcrumb" aria-label="{{ t('a11y.breadcrumb') }}"><a href="/rezepte">{{ icon('chevron') }}{{ t('recipes.title') }}</a></nav>
   <header class="recipe-hero">
     <div class="recipe-hero__copy">
       <div class="chip-row">{{ recipe_kind_badge(recipe.recipe_kind|default('cooking')) }}{% for category in recipe.expanded_categories %}<span class="chip">{{ category.name }}</span>{% endfor %}{% for tag in recipe.tags %}<span class="chip">#{{ tag.name }}</span>{% endfor %}</div>
       <h1>{{ recipe.title }}</h1>
       {% if recipe.description %}<p class="recipe-hero__description">{{ recipe.description }}</p>{% endif %}
       <div class="button-group">
-        <a class="button button--primary" href="/rezepte/{{ recipe.id }}/bearbeiten">{{ t('recipe.edit') }}</a>
-        <button class="button button--secondary" type="button" data-favorite-button data-recipe-id="{{ recipe.id }}" aria-pressed="false">☆ {{ t('recipe.favorite_add_short') }}</button>
+        <a class="button button--primary" href="/rezepte/{{ recipe.id }}/bearbeiten">{{ icon("edit") }}{{ t('recipe.edit') }}</a>
+        <button class="button button--secondary" type="button" data-favorite-button data-recipe-id="{{ recipe.id }}" aria-pressed="false">{{ icon("star") }}<span data-favorite-label>{{ t('recipe.favorite_add_short') }}</span></button>
         <details class="action-menu" data-dropdown>
-          <summary class="button button--secondary">{{ t('recipe.more_actions') }}</summary>
+          <summary class="button button--secondary">{{ icon("more") }}<span>{{ t('recipe.more_actions') }}</span></summary>
           <div class="action-menu__panel">
             {% if image_generation_available or image_generation_job %}
             <button type="button" data-generate-recipe-image {% if image_generation_job %}disabled aria-busy="true"{% else %}aria-busy="false"{% endif %}>
@@ -37,8 +37,8 @@
         </details>
       </div>
     </div>
+    {% if recipe.images %}
     <div class="recipe-gallery" aria-label="{{ t('recipe.gallery') }}">
-      {% if recipe.images %}
       <figure class="recipe-gallery__main">
         <img src="/api/v1/assets/{{ recipe.cover_image.media_asset_id }}/view" alt="{{ recipe.cover_image.alt_text or recipe.title }}" width="960" height="720">
         <span class="recipe-gallery__generated" data-gallery-generated {% if not recipe.cover_image.generation_metadata %}hidden{% endif %}>{{ t('recipe.image.generated') }}</span>
@@ -53,13 +53,8 @@
         {% endfor %}
       </div>
       {% endif %}
-      {% else %}
-      <div class="recipe-gallery__empty">
-        <span aria-hidden="true">{{ icon("image") }}</span>
-        <p>{{ t('recipe.no_image') }}</p>
-      </div>
-      {% endif %}
     </div>
+    {% endif %}
   </header>
 
   <dl class="recipe-facts">

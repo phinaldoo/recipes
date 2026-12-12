@@ -19,10 +19,8 @@ export function initializeFavoriteButtons(root = document) {
         button.title = t(favorite ? "recipe.favorite_remove_short" : "recipe.favorite_add_short");
         return;
       }
-      button.textContent = favorite ? `★ ${t("favorites.title")}` : `☆ ${t("recipe.favorite_add_short")}`;
-      if (document.body.dataset.page === "favorites" && favorite) {
-        button.textContent = `★ ${t("recipe.favorite_remove_short")}`;
-      }
+      const label = button.querySelector("[data-favorite-label]");
+      if (label) label.textContent = t(favorite ? "favorites.title" : "recipe.favorite_add_short");
     };
     if (!button.dataset.favoriteKnown) {
       try {

@@ -4,7 +4,7 @@
 {% set page_title = (t('form.recipe.edit') if recipe else t('form.recipe.create')) ~ " · " ~ t('recipes.title') %}
 {% block page_id %}recipe-form{% endblock %}
 {% block content %}
-<nav class="breadcrumb" aria-label="{{ t('a11y.breadcrumb') }}"><a href="/rezepte">{{ t('recipes.title') }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ t('common.edit') if recipe else t('form.new') }}</span></nav>
+<nav class="breadcrumb" aria-label="{{ t('a11y.breadcrumb') }}"><a href="/rezepte">{{ icon('chevron') }}{{ t('recipes.title') }}</a></nav>
 <section class="page-heading">
   <h1>{{ t('form.recipe.edit') if recipe else t('form.recipe.create') }}</h1>
 </section>

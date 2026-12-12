@@ -3,7 +3,7 @@
 {% block page_id %}recipe-history{% endblock %}
 {% block content %}
 <nav class="breadcrumb" aria-label="{{ t('a11y.breadcrumb') }}">
-  <a href="/rezepte/{{ recipe.id }}">{{ recipe.title }}</a><span aria-hidden="true">/</span><span aria-current="page">{{ t('history.title') }}</span>
+  <a href="/rezepte/{{ recipe.id }}">{{ icon("chevron") }}<span>{{ recipe.title }}</span></a>
 </nav>
 <section class="page-heading">
   <h1>{{ t('history.title') }}</h1>

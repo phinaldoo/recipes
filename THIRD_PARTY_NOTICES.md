@@ -18,7 +18,7 @@ licenses beyond a package's top-level declaration.
 
 ## Native image support: Pillow and pillow-heif
 
-Pillow 12.3.0 declares MIT-CMU. Its wheels contain additional libraries and license
+Pillow 13.0.0 declares MIT-CMU. Its wheels contain additional libraries and license
 texts that must be retained when redistributing them.
 
 The Python wrapper in [pillow-heif 1.5.0](https://pypi.org/project/pillow-heif/1.5.0/)
@@ -55,8 +55,8 @@ Redistributors must keep those files with the binaries.
 
 ## MPL components and development tools
 
-certifi uses MPL-2.0. orjson declares MPL-2.0 AND (Apache-2.0 OR MIT). Lightning CSS
-(a frontend build dependency), pathspec, and pytest-base-url also use MPL-2.0.
+certifi, Lightning CSS (a frontend build dependency), pathspec, and pytest-base-url
+use MPL-2.0.
 The MPL's obligations apply to its covered files; this notice does not assert that
 the entire application becomes MPL-licensed. Preserve notices and provide the
 required covered source when distributing those components or modifications.
@@ -68,7 +68,7 @@ output; the project does not redistribute node_modules in this source repository
 
 ## Containers and services
 
-- The **Python Redis client** 6.4.0 is MIT. The separate **Redis server** 8.10.2
+- The **Python Redis client** 6.4.0 is MIT. The separate **Redis server** 8.10.5
   image is governed by Redis's choice of AGPLv3, RSALv2, or SSPLv1; see
   [Redis licensing](https://redis.io/legal/licenses/). These are distinct products.
   Select and comply with the appropriate server license for your use/distribution.
@@ -86,3 +86,8 @@ Noncommercial use and private hosting do not waive license conditions. Keep
 upstream copyright and license texts, notices, and any required source with
 distributed artifacts; do not describe a complete application image as solely
 MIT-licensed on the basis of this repository's top-level license.
+
+## Inter
+
+Inter Variable © 2016 The Inter Project Authors (https://github.com/rsms/inter).
+Distributed under the SIL Open Font License 1.1. See [the full license](app/static/css/fonts/OFL.txt).

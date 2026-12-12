@@ -1,3 +1,4 @@
+import "./lib/navigation.js";
 import { t } from "./i18n.js";
 
 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
@@ -55,20 +56,17 @@ export function closeDialog(dialog) {
   if (dialog?.open) dialog.close();
 }
 
-const pendingFlash = sessionStorage.getItem("rezepte-flash");
-if (pendingFlash) {
-  sessionStorage.removeItem("rezepte-flash");
-  try {
+try {
+  const pendingFlash = sessionStorage.getItem("rezepte-flash");
+  if (pendingFlash) {
+    sessionStorage.removeItem("rezepte-flash");
     const flash = JSON.parse(pendingFlash);
     toast(flash.message, flash.type || "info");
-  } catch {
-    // Ignore malformed browser-local state.
   }
+} catch {
+  // Storage may be disabled or contain malformed data.
 }
 
-document.querySelector("[data-mobile-more]")?.addEventListener("click", () => {
-  document.querySelector("[data-mobile-more-dialog]")?.showModal();
-});
 document.querySelectorAll("[data-dialog-close]").forEach((button) => {
   button.addEventListener("click", () => closeDialog(button.closest("dialog")));
 });

@@ -2,7 +2,7 @@ name: rezeptverwaltung
 
 services:
   proxy:
-    image: recipes-caddy:2.11.4-go1.27.2
+    image: recipes-caddy:2.11.9-go1.27.5
     build:
       context: .
       dockerfile: Dockerfile.caddy
@@ -22,7 +22,7 @@ services:
       - edge
 
   app:
-    image: recipes-app:python3.12.14
+    image: recipes-app:python3.12.16
     build:
       context: .
       target: runtime
@@ -67,7 +67,7 @@ services:
     cpus: 2.0
 
   worker:
-    image: recipes-worker:python3.12.14
+    image: recipes-worker:python3.12.16
     build:
       context: .
       target: worker
@@ -112,7 +112,7 @@ services:
       retries: 5
 
   renderer:
-    image: recipes-app:python3.12.14
+    image: recipes-app:python3.12.16
     pull_policy: never
     restart: unless-stopped
     command: ["uvicorn", "app.renderer:renderer_app", "--host", "0.0.0.0", "--port", "8001"]
@@ -144,7 +144,7 @@ services:
       retries: 3
 
   egress:
-    image: recipes-egress:python3.12.14
+    image: recipes-egress:python3.12.16
     build:
       context: .
       target: egress
@@ -173,7 +173,10 @@ services:
       retries: 10
 
   db:
-    image: postgres:17.11-trixie@sha256:2d2b8998d31037bf721cfdf764d76ba74171b4fab3431b7f72c27c56ddbdf9e3
+    image: recipes-postgres:17.12-trixie
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: "${POSTGRES_DB:-recipe}"
@@ -194,7 +197,7 @@ services:
       - no-new-privileges:true
 
   redis:
-    image: redis:8.10.2@sha256:2c2dff791878316e3b083188be0d578423b24813cdda5de0e80ea4f7b3e6bfd6
+    image: redis:8.10.5-trixie@sha256:555767885445f124699156c94bedfeede420e393a97e5bdf51a11b0c22ab2d99
     restart: unless-stopped
     command:
       - redis-server
